@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Taxparency</title>
+<meta name="claude:search" content="Calculadora de carga fiscal personal: introduces tu sueldo bruto, tu comunidad autónoma y tu extracto bancario, y la página estima cuánto pagas en IRPF, cotizaciones e impuestos indirectos como IVA o hidrocarburos. Muestra tu Día de Liberación Fiscal sobre un calendario, el desglose por impuesto y por categoría de gasto, a qué partidas de gasto público van, cuántas horas de la jornada se trabajan para impuestos y cuánto pierde el ahorro con la inflación. Genera una imagen vertical para compartir en redes. Estilo ficha técnica en azul cobalto; usa Claude para clasificar los movimientos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#0b0d14,#e8ebf5);--mut:light-dark(#4a5068,#9aa3bf);--zone:light-dark(#eef2ff,#121833);--line:light-dark(#d5dcf5,#232c52);--co:#1240e0;--co2:light-dark(#1240e0,#5b7cff);--acc:#ff4f1f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:"Space Grotesk",system-ui,sans-serif;font-weight:600;line-height:1.05;margin:0}
+h2{font-size:clamp(22px,3vw,28px);margin-bottom:14px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,3vw,32px)}
+.scroll{overflow-x:auto}
+button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;padding:0 18px;border:0;background:var(--co);color:#fff;font-weight:600;cursor:pointer}
+button.ghost{background:transparent;color:var(--co2);border:1.5px solid var(--co2)}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input,select,textarea{min-height:44px;width:100%;padding:8px 10px;background:var(--bg);border:1.5px solid var(--line)}
+label{display:block;font-size:13px;color:var(--mut);margin-bottom:4px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.strip{background:var(--co);color:#fff}
+.strip .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:52px;flex-wrap:wrap}
+.strip b{font-family:"Space Grotesk",sans-serif;font-size:20px}
+.strip span{font-size:13px;opacity:.85}
+</style>
+<header class="strip"><div class="wrap"><b>Taxparency</b><span>Estimación de tu carga fiscal total · prototipo</span></div></header>
+
+<style>
+.hero{padding:28px 0 24px;border-bottom:1.5px solid var(--line)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,4vw,48px);align-items:start}
+@media(max-width:860px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+.kick{font-size:14px;color:var(--mut);margin:0 0 6px}
+.dlf{font-size:clamp(40px,7vw,64px);color:var(--co2)}
+.lead{font-size:17px;margin:12px 0 0;max-width:60ch}
+.lead strong{color:var(--acc)}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin-top:20px}
+.figs div{background:var(--bg);padding:12px}
+.figs .big{font-size:clamp(20px,2.6vw,26px);display:block}
+.figs small{color:var(--mut);font-size:13px}
+.cal{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px}
+.mo h3{font-size:13px;font-family:Inter,sans-serif;font-weight:600;color:var(--mut);margin:0 0 4px}
+.days{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px}
+.days i{display:block;aspect-ratio:1;background:var(--zone)}
+.days i.t{background:var(--co2)}
+.days i.d{background:var(--acc)}
+.calkey{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-top:10px}
+.calkey i{display:inline-block;width:11px;height:11px;margin-right:6px;vertical-align:-1px}
+@media(max-width:520px){.cal{grid-template-columns:repeat(6,minmax(0,1fr))}}
+</style>
+<section class="hero"><div class="wrap">
+  <div>
+    <p class="kick">Tu Día de Liberación Fiscal</p>
+    <div class="dlf big" id="dlf">—</div>
+    <p class="lead" id="lead">Calculando…</p>
+    <div class="figs">
+      <div><span class="big" id="fTot">—</span><small>impuestos totales al año</small></div>
+      <div><span class="big" id="fRate">—</span><small>de tu coste laboral</small></div>
+      <div><span class="big" id="fInd">—</span><small>escondidos en tus compras</small></div>
+    </div>
+  </div>
+  <div>
+    <div class="cal" id="cal"></div>
+    <div class="calkey"><span><i style="background:var(--co2)"></i>Días trabajados para pagar impuestos</span><span><i style="background:var(--acc)"></i>Día de liberación</span><span><i style="background:var(--zone)"></i>Días para ti</span></div>
+  </div>
+</div></section>
+
+<style>
+.inp{background:var(--zone);padding:24px 0}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+@media(max-width:760px){.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.up{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:16px}
+@media(max-width:760px){.up{grid-template-columns:minmax(0,1fr)}}
+.drop{border:2px dashed var(--co2);padding:16px;background:var(--bg);display:flex;flex-direction:column;gap:10px;justify-content:center}
+.drop p{margin:0;font-size:14px;color:var(--mut)}
+textarea{min-height:92px;resize:vertical}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+#status{font-size:14px;color:var(--mut)}
+#status.err{color:var(--acc)}
+</style>
+<section class="inp"><div class="wrap">
+  <h2>Tus datos</h2>
+  <div class="grid4">
+    <div><label for="bruto">Sueldo bruto anual (€)</label><input id="bruto" type="number" min="0" step="500" inputmode="numeric"></div>
+    <div><label for="ccaa">Comunidad autónoma</label><select id="ccaa"></select></div>
+    <div><label for="hijos">Hijos a cargo</label><select id="hijos"><option>0</option><option>1</option><option>2</option><option>3</option></select></div>
+    <div><label for="otros">Otros ingresos al año (€, sin IRPF aquí)</label><input id="otros" type="number" min="0" step="100" inputmode="numeric"></div>
+    <div><label for="meses">Meses que cubre el extracto</label><input id="meses" type="number" min="1" max="24" step="1" inputmode="numeric"></div>
+    <div><label for="infl">Inflación anual (%)</label><input id="infl" type="number" min="0" max="30" step="0.1" inputmode="decimal"></div>
+    <div><label for="hora">Empiezas a trabajar a las</label><input id="hora" type="time"></div>
+  </div>
+  <div class="up">
+    <div class="drop">
+      <label for="file" style="margin:0">Extracto del banco (CSV o Excel)</label>
+      <input id="file" type="file" accept=".csv,.txt,.xls,.xlsx,text/csv">
+      <p>Se lee en tu navegador. Solo se envían a Claude los nombres de los comercios y sus importes, para clasificarlos.</p>
+    </div>
+    <div class="drop" id="pasteBox">
+      <label for="paste" style="margin:0">…o pega el texto del extracto (por ejemplo, copiado del PDF)</label>
+      <textarea id="paste" placeholder="12/03/2026  CONSUM COOP V  -34,20"></textarea>
+    </div>
+  </div>
+  <div class="row">
+    <button id="bRead">Leer extracto</button>
+    <button id="bAI" class="ghost">Afinar la clasificación con Claude</button>
+    <button id="bDemo" class="ghost">Ver el ejemplo</button>
+    <span id="status" role="status"></span>
+  </div>
+</div></section>
+
+<style>
+.kpi{padding:32px 0 8px}
+.kgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,3vw,32px)}
+@media(max-width:760px){.kgrid{grid-template-columns:minmax(0,1fr)}}
+.card{border:1.5px solid var(--line);padding:20px}
+.card .k{font-size:14px;color:var(--mut);margin:0 0 6px}
+.card .big{font-size:clamp(28px,4vw,40px);display:block}
+.card p{margin:10px 0 0}
+.day8{display:flex;height:34px;margin-top:14px;font-size:13px;font-weight:600}
+.day8 span{display:flex;align-items:center;padding:0 8px;white-space:nowrap;overflow:hidden}
+.day8 .tx{background:var(--co2);color:#fff}
+.day8 .me{background:var(--zone);flex:1}
+.hrs{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin-top:4px}
+.loss{color:var(--acc)}
+.share{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:20px}
+.share button{min-height:52px;font-size:17px;padding:0 24px;background:var(--acc)}
+.share small{color:var(--mut);font-size:13px}
+#prev{display:none;margin-top:16px}
+#prev img{width:min(270px,70vw);display:block;border:1px solid var(--line)}
+</style>
+<section class="kpi"><div class="wrap">
+  <h2>Tu año en dos datos</h2>
+  <div class="kgrid">
+    <div class="card">
+      <p class="k">Tu jornada de 8 horas, dividida</p>
+      <span class="big" id="kJor">—</span>
+      <div class="day8"><span class="tx" id="dTx"></span><span class="me" id="dMe"></span></div>
+      <div class="hrs"><span id="hIni"></span><span id="hFin"></span></div>
+      <p id="kJorTxt"></p>
+    </div>
+    <div class="card">
+      <p class="k">El impuesto silencioso sobre tu ahorro</p>
+      <span class="big" id="kAho">—</span>
+      <p id="kAhoTxt"></p>
+    </div>
+  </div>
+  <div class="share">
+    <button id="bShare">Descargar resumen para Stories / X</button>
+    <small>Imagen vertical 1080×1920 con tu fecha y tu porcentaje, sin importes.</small>
+  </div>
+  <div id="prev"><img id="prevImg" alt="Resumen para compartir"><p class="note">Si la descarga no arranca, mantén pulsada la imagen para guardarla.</p></div>
+</div></section>
+
+<style>
+.res{padding:32px 0}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px)}
+@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
+.bars{display:flex;flex-direction:column;gap:12px}
+.bar .top{display:flex;justify-content:space-between;gap:10px;font-size:15px}
+.bar .top b{font-family:"Space Grotesk",sans-serif;font-weight:600;white-space:nowrap}
+.bar .tr{height:14px;background:var(--zone);margin-top:4px}
+.bar .tr i{display:block;height:100%;background:var(--co2)}
+.bar.a .tr i{background:var(--acc)}
+.bar small{color:var(--mut);font-size:13px}
+.note{font-size:13px;color:var(--mut);margin-top:12px}
+</style>
+<section class="res"><div class="wrap cols">
+  <div><h2>Qué impuestos pagas</h2><div class="bars" id="bTax"></div><p class="note">Las cotizaciones de la empresa no aparecen en tu nómina, pero salen de tu coste laboral: se cuentan como impuesto sobre tu trabajo.</p></div>
+  <div><h2>A dónde va ese dinero</h2><div class="bars" id="bGo"></div><p class="note">Reparto aproximado del gasto público consolidado de España por funciones (Eurostat, clasificación COFOG, últimos datos), aplicado a tu total.</p></div>
+</div></section>
+
+<style>
+.tbl{padding:8px 0 32px}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:13px;color:var(--mut);font-weight:600;background:var(--zone)}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+td select{min-height:40px;padding:4px 6px;font-size:14px}
+tfoot td{font-weight:600;border-top:2px solid var(--ink)}
+.src{font-size:13px;color:var(--mut);margin:0 0 12px}
+</style>
+<section class="tbl"><div class="wrap">
+  <h2>Impuestos escondidos en tus gastos</h2>
+  <p class="src" id="src"></p>
+  <div class="scroll"><table class="stack" id="tbl">
+    <thead><tr><th>Gasto</th><th class="n">Importe</th><th>Frecuencia</th><th>Tipo de impuesto</th><th class="n">% del precio</th><th class="n">Impuestos</th></tr></thead>
+    <tbody></tbody><tfoot></tfoot>
+  </table></div>
+</div></section>
+
+<style>
+.met{background:var(--zone);padding:28px 0 40px}
+.met details{border-top:1.5px solid var(--line);padding:12px 0}
+.met summary{cursor:pointer;font-weight:600;min-height:32px}
+.met ul{margin:8px 0 0;padding-left:20px;max-width:80ch}
+.met li{margin:4px 0}
+</style>
+<section class="met"><div class="wrap">
+  <h2>Cómo se calcula</h2>
+  <details open><summary>Nómina: IRPF y cotizaciones</summary><ul>
+    <li>Cotización del trabajador: 6,5% del bruto (contingencias comunes, desempleo, formación y MEI), con tope en la base máxima.</li>
+    <li>Cotización de la empresa: ≈32,2% del bruto (contingencias comunes, desempleo, FOGASA, formación, accidentes y MEI), contrato indefinido.</li>
+    <li>IRPF anual: bruto − cotizaciones − 2.000 € de gastos − reducción por rendimientos del trabajo, con escala estatal más autonómica y mínimo personal y familiar. Exento hasta el salario mínimo. Es una estimación de la cuota, no de tus retenciones.</li>
+  </ul></details>
+  <details><summary>Gastos: impuestos indirectos</summary><ul id="mTypes"></ul></details>
+  <details><summary>Límites de la estimación</summary><ul>
+    <li>Un mismo comercio vende productos con distintos tipos de IVA; se usa un tipo medio por categoría, así que la cifra puede desviarse en torno a un ±10-15%.</li>
+    <li>Lo pagado en efectivo no aparece en el extracto.</li>
+    <li>Si el extracto cubre menos de un año, el gasto que se repite (alquiler, supermercado, gasolina, suscripciones) se pasa a año completo y el puntual (un vuelo, una compra grande) cuenta una sola vez. Puedes cambiarlo en la columna «Frecuencia».</li>
+    <li>No incluye impuestos que pagan las empresas y se trasladan a precios (Sociedades, IBI de locales, tasas), ni el IBI o el impuesto de circulación si no aparecen en el extracto.</li>
+    <li>Parámetros fiscales aproximados de la normativa vigente; esto es una herramienta educativa, no asesoramiento fiscal.</li>
+  </ul></details>
+</div></section>
+
+<script>
+{
+const TYPES={
+  super:{l:"Supermercado (IVA 4-10-21%)",s:.07,d:"Mezcla de alimentos básicos al 4%, carne, pescado y preparados al 10% y bebidas y droguería al 21%."},
+  general:{l:"IVA general 21%",s:.1736,d:"Ropa, electrónica, gimnasio, peluquería, talleres, suscripciones: 21/121 del precio."},
+  reducido:{l:"IVA reducido 10%",s:.0909,d:"Bares y restaurantes, transporte, hoteles: 10/110 del precio."},
+  superred:{l:"IVA superreducido 4%",s:.0385,d:"Libros, medicamentos, pan, leche: 4/104 del precio."},
+  combustible:{l:"Carburantes (IVA + hidrocarburos)",s:.46,d:"Impuesto especial por litro más IVA sobre todo: en torno al 46% del precio en surtidor."},
+  tabaco:{l:"Tabaco (especial + IVA)",s:.78,d:"Impuesto especial y el IVA suman cerca del 78% del precio de un paquete."},
+  alcohol:{l:"Bebidas alcohólicas (especial + IVA)",s:.28,d:"IVA del 21% más impuesto especial; mucho más en destilados que en vino."},
+  energia:{l:"Luz y gas (IVA + especiales)",s:.21,d:"IVA del 21% más impuesto eléctrico o de hidrocarburos."},
+  seguros:{l:"Seguros (impuesto sobre primas)",s:.074,d:"Impuesto sobre primas de seguros del 8%; no llevan IVA."},
+  exento:{l:"Sin impuesto indirecto",s:0,d:"Alquiler de vivienda, sanidad, educación reglada, servicios financieros."},
+  impuesto:{l:"Es un impuesto o tasa",s:1,d:"IBI, circulación, tasas, multas: todo el pago es impuesto."},
+  fuera:{l:"No es consumo (no cuenta)",s:null,d:"Inversiones, deudas, transferencias entre cuentas, ajustes."}
+};
+const CCAA={
+  val:{l:"Comunitat Valenciana",min:6105,t:[[12000,.09],[22000,.12],[32000,.15],[42000,.175],[52000,.2],[62000,.225],[72000,.25],[100000,.265],[150000,.275],[200000,.285],[1/0,.295]]},
+  mad:{l:"Comunidad de Madrid",min:5550,t:[[13362.22,.085],[19004.63,.107],[35425.68,.128],[57320.4,.174],[1/0,.205]]},
+  and:{l:"Andalucía",min:5550,t:[[13000,.095],[21100,.12],[35200,.15],[60000,.185],[1/0,.225]]},
+  cat:{l:"Cataluña",min:5550,t:[[12450,.105],[17707.2,.12],[21000,.14],[33007.2,.15],[53407.2,.188],[90000,.215],[120000,.235],[175000,.245],[1/0,.255]]},
+  otra:{l:"Otra (escala similar a la estatal)",min:5550,t:[[12450,.095],[20200,.12],[35200,.15],[60000,.185],[300000,.225],[1/0,.245]]}
+};
+const STATE=[[12450,.095],[20200,.12],[35200,.15],[60000,.185],[300000,.225],[1/0,.245]];
+const COFOG=[["Pensiones y protección social",39.7],["Sanidad",14.2],["Asuntos económicos (transporte, energía, ayudas)",11.6],["Educación",9.1],["Administración general",6.9],["Intereses de la deuda",5.4],["Orden público y justicia",4.3],["Cultura, deporte y ocio",2.6],["Defensa",2.2],["Medio ambiente",1.9],["Vivienda y urbanismo",1.1]];
+const DEMO=[["Alquiler de vivienda",6600,"exento"],["Supermercado",3100,"super"],["Bares y restaurantes",1500,"reducido"],["Gasolina",1300,"combustible"],["Luz y gas",720,"energia"],["Transporte y viajes",600,"reducido"],["Ropa",700,"general"],["Electrónica",500,"general"],["Internet y móvil",480,"general"],["Seguro del coche",450,"seguros"],["Gimnasio",420,"general"],["Taller del coche",350,"general"],["Regalos",300,"general"],["Peluquería",180,"general"],["Suscripciones",180,"general"],["Farmacia",150,"superred"],["Libros",90,"superred"],["Impuesto de circulación",90,"impuesto"],["Aportación a fondo indexado",1200,"fuera"]];
+const DEMO_SRC="Datos de ejemplo inventados: persona con 26.000 € brutos que vive de alquiler en la Comunitat Valenciana. Sube tu extracto para ver los tuyos.";
+const RULES=[[/consum|mercadona|carrefour|lidl|aldi|dia\b|eroski|alcampo|supermerc|charter|hipercor|ahorramas|bonpreu|tesco|dunnes|supervalu/,"super"],[/repsol|cepsa|galp|bp\b|shell|petrol|gasolin|ballenoil|plenoil|carburant|estacion de servicio|esso|circle k|applegreen/,"combustible"],[/estanco|tabac|vaper/,"tabaco"],[/iberdrola|endesa|naturgy|holaluz|totalenergies|repsol luz|electric|lucera|octopus/,"energia"],[/mapfre|allianz|axa|mutua|sanitas|adeslas|dkv|linea directa|seguro|generali|zurich/,"seguros"],[/farmacia|pharma|parafarm/,"superred"],[/libreria|casa del libro|fnac libros|book/,"superred"],[/renfe|alsa|metro|tram|emt|bus|taxi|uber|cabify|bolt|ryanair|vueling|iberia|aer lingus|airbnb|booking|hotel|hostal/,"reducido"],[/bar\b|restaur|cafe|cafeter|burger|mcdonald|kfc|telepizza|domino|just eat|glovo|uber eats|deliveroo|pizz|kebab|tapas|cervec|autobar|teika|starbucks|ua cafeter/,"reducido"],[/alquiler|rent\b|idealista|comunidad de propiet|universidad|matricula|hospital|clinica|dentist/,"exento"],[/agencia tributaria|aeat|ayuntamiento|suma gestion|ibi|dgt|multa|tasa/,"impuesto"],[/transferencia|traspaso|bizum|transfer|inversion|trade republic|traderep|etoro|binance|revolut|prestamo|amortiz|interes/,"fuera"]];
+
+const $=id=>document.getElementById(id);
+const eur=v=>Math.round(v).toLocaleString("es-ES")+" €";
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let rows=[],src=DEMO_SRC;
+
+for(const[k,c]of Object.entries(CCAA))$("ccaa").insertAdjacentHTML("beforeend",`<option value="${k}">${c.l}</option>`);
+$("mTypes").innerHTML=Object.values(TYPES).map(t=>`<li><b>${t.l}</b>${t.s==null?"":` (${(t.s*100).toFixed(1).replace(".",",")}% del precio)`}: ${t.d}</li>`).join("");
+
+function load(){
+  let s=null;try{localStorage.removeItem("tx1");s=JSON.parse(localStorage.getItem("tx2")||"null")}catch(e){}
+  $("bruto").value=s?.bruto??26000;$("ccaa").value=s?.ccaa||"val";$("hijos").value=s?.hijos||"0";$("otros").value=s?.otros??0;
+  $("meses").value=s?.meses||12;$("infl").value=s?.infl??3;$("hora").value=s?.hora||"09:00";
+  if(s?.rows?.length){rows=s.rows;src=s.src||DEMO_SRC}else setDemo();
+}
+const FIELDS=["bruto","ccaa","hijos","otros","meses","infl","hora"];
+function save(){try{const o={rows,src};for(const f of FIELDS)o[f]=$(f).value;localStorage.setItem("tx2",JSON.stringify(o))}catch(e){}}
+function setDemo(){rows=DEMO.map(([n,a,t])=>({n,a,t}));src=DEMO_SRC;$("meses").value=12}
+const hm=m=>{m=Math.round(m);return`${Math.floor(m/60)} h ${String(m%60).padStart(2,"0")} min`};
+const clock=m=>{m=Math.round(m)%1440;return`${Math.floor(m/60)}:${String(m%60).padStart(2,"0")}`};
+let last={};
+
+function scale(b,t){let r=0,lo=0;for(const[hi,p]of t){if(b<=lo)break;r+=(Math.min(b,hi)-lo)*p;lo=hi}return r}
+function payroll(bruto,ccaa,hijos){
+  const cap=61214,base=Math.min(bruto,cap),ssW=base*.065,ssE=base*.3215;
+  let rn=Math.max(0,bruto-ssW-2000),red=0;
+  if(rn<=14852)red=7302;else if(rn<=17673.52)red=7302-1.75*(rn-14852);else if(rn<=19747.5)red=2364.34-1.14*(rn-17673.52);
+  const bl=Math.max(0,rn-red),kid=[0,2400,5100,9100][hijos];
+  const c=CCAA[ccaa];
+  const st=Math.max(0,scale(bl,STATE)-scale(5550+kid,STATE));
+  const au=Math.max(0,scale(bl,c.t)-scale(c.min+kid,c.t));
+  const irpf=bruto<=16576?0:st+au;
+  return{ssW,ssE,irpf};
+}
+const fmtDay=n=>{const d=new Date(2026,0,1);d.setDate(n);return d.toLocaleDateString("es-ES",{day:"numeric",month:"long"})};
+
+function render(){
+  const bruto=+$("bruto").value||0,otros=+$("otros").value||0,hijos=+$("hijos").value||0;
+  const p=payroll(bruto,$("ccaa").value,hijos);
+  const f12=12/Math.max(1,+$("meses").value||12),ann=r=>r.p?r.a:r.a*f12;
+  let spend=0,ind=0;
+  for(const r of rows){const s=TYPES[r.t]?.s;if(s==null)continue;const a=ann(r);spend+=a;ind+=a*s}
+  const cost=bruto+p.ssE,inc=cost+otros,tot=p.irpf+p.ssW+p.ssE+ind;
+  const rate=inc>0?tot/inc:0,days=Math.min(365,Math.round(rate*365));
+  $("dlf").textContent=inc>0?(days>=365?"Nunca":fmtDay(days)):"—";
+  $("lead").innerHTML=inc>0?`Hasta esa fecha, <strong>${days} días</strong> de trabajo se van en impuestos. Cada 100 € que generas, ${Math.round(rate*100)} € acaban en Hacienda o en la Seguridad Social.`:"Introduce tu sueldo bruto para calcular tu día.";
+  $("fTot").textContent=eur(tot);$("fRate").textContent=(rate*100).toFixed(1).replace(".",",")+"%";$("fInd").textContent=eur(ind);
+  const ML=["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct","Nov","Dic"],DM=[31,28,31,30,31,30,31,31,30,31,30,31];
+  let k=0;$("cal").innerHTML=DM.map((m,i)=>{let h=`<div class="mo"><h3>${ML[i]}</h3><div class="days">`;for(let d=0;d<m;d++){k++;h+=`<i class="${k<days?"t":k===days?"d":""}"></i>`}return h+"</div></div>"}).join("");
+  const tm=rate*480,[h0,m0]=($("hora").value||"09:00").split(":").map(Number),ini=h0*60+(m0||0);
+  $("kJor").textContent=inc>0?hm(tm)+" para impuestos":"—";
+  const pt=Math.min(100,rate*100);
+  $("dTx").style.width=pt+"%";$("dTx").textContent=pt>=18?hm(tm):"";$("dMe").textContent=inc>0?hm(480-tm)+" para ti":"";
+  $("hIni").textContent=clock(ini);$("hFin").textContent=clock(ini+480);
+  $("kJorTxt").textContent=inc>0?`Cada día trabajas gratis desde las ${clock(ini)} hasta las ${clock(ini+tm)}. Solo ${hm(480-tm)} de tu jornada son para ti.`:"";
+  const net=bruto-p.ssW-p.irpf+otros,sav=net-spend,inf=(+$("infl").value||0)/100,loss=Math.max(0,sav)*inf;
+  if(inc<=0){$("kAho").textContent="—";$("kAhoTxt").textContent=""}
+  else if(sav>0){$("kAho").innerHTML=`<span class="loss">−${eur(loss)}</span> al año`;$("kAhoTxt").textContent=`Con estos datos ahorras unos ${eur(sav)} al año. Si se quedan en la cuenta, con una inflación del ${String(inf*100).replace(".",",")}% pierden ${eur(loss)} de poder adquisitivo: un impuesto que nadie vota y que no aparece en ninguna nómina.`}
+  else{$("kAho").textContent="Sin ahorro";$("kAhoTxt").textContent=`Con estos datos gastas ${eur(-sav)} más de lo que ingresas en neto, así que no hay ahorro que pierda valor. La inflación te afecta igual a través de los precios.`}
+  last={days,rate,tm,ini,ok:inc>0&&days<365};
+  const parts=[["IRPF",p.irpf,"Se ve en tu nómina como retención"],["Cotización del trabajador",p.ssW,"Se ve en tu nómina"],["Cotización de la empresa",p.ssE,"No aparece en tu nómina"],["IVA e impuestos especiales",ind,`Sobre ${eur(spend)} de consumo`]];
+  const mx=Math.max(...parts.map(x=>x[1]),1);
+  $("bTax").innerHTML=parts.map(([l,v,s],i)=>`<div class="bar${i===3?" a":""}"><div class="top"><span>${l}</span><b>${eur(v)}</b></div><div class="tr"><i style="width:${v/mx*100}%"></i></div><small>${s}</small></div>`).join("");
+  const sc=COFOG.reduce((a,b)=>a+b[1],0);
+  $("bGo").innerHTML=COFOG.map(([l,v])=>`<div class="bar"><div class="top"><span>${l}</span><b>${eur(tot*v/sc)}</b></div><div class="tr"><i style="width:${v/COFOG[0][1]*100}%"></i></div></div>`).join("");
+  const opts=t=>Object.entries(TYPES).map(([k,x])=>`<option value="${k}"${k===t?" selected":""}>${x.l}</option>`).join("");
+  const sorted=rows.map((r,i)=>({...r,i})).sort((a,b)=>b.a-a.a);
+  $("tbl").tBodies[0].innerHTML=sorted.map(r=>{const s=TYPES[r.t]?.s,a=ann(r);return`<tr><td>${esc(r.n)}</td><td class="n">${eur(a)}</td><td><select data-f="${r.i}" aria-label="Frecuencia de ${esc(r.n)}"><option value="0"${r.p?"":" selected"}>Se repite</option><option value="1"${r.p?" selected":""}>Puntual</option></select></td><td><select data-i="${r.i}" aria-label="Tipo de impuesto de ${esc(r.n)}">${opts(r.t)}</select></td><td class="n">${s==null?"—":(s*100).toFixed(1).replace(".",",")+"%"}</td><td class="n">${s==null?"—":eur(a*s)}</td></tr>`}).join("");
+  $("tbl").tHead.rows[0].cells[1].textContent=f12===1?"Importe al año":"Importe al año (estimado)";
+  $("tbl").tFoot.innerHTML=`<tr><td>Total consumo</td><td class="n">${eur(spend)}</td><td></td><td></td><td class="n">${spend?(ind/spend*100).toFixed(1).replace(".",",")+"%":"—"}</td><td class="n">${eur(ind)}</td></tr>`;
+  $("src").textContent=src;
+  save();
+}
+
+function num(s){if(typeof s==="number")return s;s=String(s??"").trim().replace(/[€\s]/g,"");if(/,\d{1,2}$/.test(s))s=s.replace(/\./g,"").replace(",",".");else s=s.replace(/,/g,"");return parseFloat(s)}
+function parseCSV(text){
+  const head=text.split(/\r?\n/).slice(0,40).join("\n"),cnt=ch=>(head.match(new RegExp(ch,"g"))||[]).length;
+  const d=[";","\t",",","\\|"].map(c=>[c,cnt(c)]).sort((a,b)=>b[1]-a[1])[0][0].replace("\\","");
+  const out=[];let cur=[],f="",q=false;
+  for(let i=0;i<text.length;i++){const c=text[i];if(q){if(c=='"'){if(text[i+1]=='"'){f+='"';i++}else q=false}else f+=c}else if(c=='"')q=true;else if(c==d){cur.push(f);f=""}else if(c=="\n"||c=="\r"){if(c=="\r"&&text[i+1]=="\n")i++;cur.push(f);out.push(cur);cur=[];f=""}else f+=c}
+  if(f||cur.length){cur.push(f);out.push(cur)}
+  return out.filter(r=>r.some(x=>x.trim()));
+}
+function fromTable(t){
+  const norm=x=>String(x??"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim();
+  const RA=/importe|amount|cantidad|monto/,RC=/^cargos?\b|^debe\b|debit|^salida/,RB=/^abonos?\b|^haber\b|credit|^entrada/,RD=/description|descrip|concepto|detalle|merchant|comercio|movimiento/;
+  let hr=-1;
+  for(let i=0;i<Math.min(t.length,40);i++){const r=t[i].map(norm);if(r.some(x=>RD.test(x)||/^name$/.test(x))&&(r.some(x=>RA.test(x)&&!/saldo/.test(x))||(r.some(x=>RC.test(x))&&r.some(x=>RB.test(x))))){hr=i;break}}
+  if(hr<0)return null;
+  const h=t[hr].map(norm),fi=re=>h.findIndex(x=>re.test(x));
+  const ia=h.findIndex(x=>RA.test(x)&&!/saldo|balance/.test(x)),ic=fi(RC),ib=fi(RB),it=fi(/^type$|^tipo/),idt=fi(/^fecha(?! valor)|^f\. ?operacion|date|completed|started|^fecha/);
+  const idn=[fi(RD),fi(/^name$|nombre|beneficiario|mas datos|observ|referencia/)].filter((x,i,a)=>x>=0&&a.indexOf(x)===i);
+  if(!idn.length||(ia<0&&(ic<0||ib<0)))return null;
+  const tx=[];
+  for(const r of t.slice(hr+1)){
+    if(it>=0&&/interest|interes/i.test(r[it]||""))continue;
+    if(idn.some(i=>/^saldo|saldo (inicial|final|anterior)/i.test(String(r[i]||""))))continue;
+    let a;if(ia>=0)a=num(r[ia]);else{const c=num(r[ic]),b=num(r[ib]);a=(isFinite(b)?b:0)-(isFinite(c)?Math.abs(c):0);if(!isFinite(c)&&!isFinite(b))a=NaN}
+    if(!isFinite(a)||a===0)continue;
+    tx.push({n:idn.map(i=>r[i]||"").filter(Boolean).join(" · ").trim()||"Sin concepto",a,f:idt>=0?r[idt]:""});
+  }
+  return tx;
+}
+function pdate(s){s=String(s||"").trim();let m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return new Date(+m[1],m[2]-1,+m[3]);m=s.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})/);if(m)return new Date(m[3].length===2?2000+ +m[3]:+m[3],m[2]-1,+m[1]);return null}
+function months(tx){const d=tx.map(x=>pdate(x.f)).filter(x=>x&&!isNaN(x));if(d.length<2)return null;const span=(Math.max(...d)-Math.min(...d))/864e5;return Math.min(24,Math.max(1,Math.round(span/30.44)))}
+const HABIT=/alquiler|rent\b|renta|suscrip|subscript|netflix|spotify|hbo|disney|prime|icloud|google one|gym|gimnas|fitness|seguro|insurance|vodafone|movistar|orange|digi|pepephone|three|eir|electric|iberdrola|endesa|naturgy|bord gais|direct debit|recibo|cuota/;
+function group(tx,mo){
+  const neg=tx.filter(x=>x.a<0),use=neg.length?neg:tx,g=new Map();
+  for(const x of use){const key=x.n.toLowerCase().replace(/\d[\d\/\-.:*x]*/g," ").replace(/\s+/g," ").trim().slice(0,48)||"otros";const e=g.get(key)||{n:x.n.replace(/\s+/g," ").slice(0,60),a:0,c:0,m:new Set()};e.a+=Math.abs(x.a);e.c++;const d=pdate(x.f);if(d&&!isNaN(d))e.m.add(d.getFullYear()*12+d.getMonth());g.set(key,e)}
+  return[...g.values()].map(e=>{const t=guess(e.n),s=e.n.toLowerCase();
+    const habit=["super","combustible","energia","tabaco","seguros"].includes(t)||HABIT.test(s)||/bar\b|restaur|cafe|burger|mcdonald|glovo|just eat|uber eats|deliveroo|pizz/.test(s);
+    const rec=mo&&mo>=3?e.m.size>=2||habit:e.c>=2||habit;
+    return{n:e.c>1?`${e.n} (${e.c})`:e.n,a:Math.round(e.a*100)/100,t,p:!rec}});
+}
+function guess(n){const s=n.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");for(const[re,t]of RULES)if(re.test(s))return t;return"general"}
+let xlsLib=null;
+function loadXLS(){return xlsLib||(xlsLib=new Promise((ok,ko)=>{const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";s.onload=()=>ok(window.XLSX);s.onerror=()=>{xlsLib=null;ko(new Error("no se pudo cargar el lector de Excel"))};document.head.appendChild(s)}))}
+async function readXLS(f){
+  const X=await loadXLS(),wb=X.read(await f.arrayBuffer(),{type:"array",cellDates:true});
+  let best=[];
+  for(const n of wb.SheetNames){const rows=X.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:""}).map(r=>r.map(v=>v instanceof Date?`${v.getDate()}/${v.getMonth()+1}/${v.getFullYear()}`:v));if(rows.length>best.length)best=rows}
+  return best.filter(r=>r.some(x=>String(x).trim()));
+}
+const status=(m,err)=>{$("status").textContent=m;$("status").className=err?"err":""};
+
+async function getSample(){try{return window.claude?.use?await window.claude.use("sample"):null}catch(e){return null}}
+async function askJSON(sample,prompt){
+  if(sample.json)return await sample.json(prompt);
+  const r=await sample(prompt);const m=r.text.match(/[\[{][\s\S]*[\]}]/);return JSON.parse(m[0]);
+}
+
+$("bRead").onclick=async()=>{
+  const f=$("file").files[0],txt=$("paste").value.trim();
+  try{
+    if(f){
+      let t;
+      if(/\.xlsx?$/i.test(f.name)){status("Leyendo el Excel…");t=await readXLS(f)}else t=parseCSV(await f.text());
+      const tx=fromTable(t);
+      if(!tx||!tx.length)return status("No encuentro columnas de importe y concepto en ese archivo. Prueba a pegar el texto del extracto.",true);
+      const mo=months(tx);if(mo)$("meses").value=mo;
+      rows=group(tx,mo);src=`${f.name}: ${tx.length} movimientos agrupados en ${rows.length} comercios${mo?`, ${mo===1?"1 mes":mo+" meses"}`:""}. El gasto que se repite se pasa a año completo; el puntual cuenta una vez.${mo&&mo<3?" Con menos de 3 meses la estimación anual es poco fiable: mejor sube un extracto más largo.":""} Clasificación por reglas; pulsa «Afinar con Claude» para mejorarla.`;
+      status("Extracto leído.");render();
+    }else if(txt){
+      const sample=await getSample();
+      if(!sample)return status("Para leer texto pegado hace falta Claude, que no está disponible aquí. Sube un CSV.",true);
+      status("Claude está leyendo el extracto…");
+      const res=await askJSON(sample,`Extrae los movimientos de este extracto bancario español. Devuelve SOLO un array JSON de objetos {"f":"AAAA-MM-DD","n":"comercio o concepto","a":importe} donde a es negativo para cargos y positivo para abonos, con punto decimal. Ignora saldos y cabeceras.\n\n${txt.slice(0,60000)}`);
+      if(!Array.isArray(res)||!res.length)return status("Claude no encontró movimientos en ese texto.",true);
+      const tx=res.filter(x=>x&&isFinite(+x.a)).map(x=>({n:String(x.n||"Sin concepto"),a:+x.a,f:String(x.f||"")}));
+      const mo=months(tx);if(mo)$("meses").value=mo;
+      rows=group(tx,mo);src=`Texto pegado: ${tx.length} movimientos agrupados en ${rows.length} comercios${mo?`, ${mo===1?"1 mes":mo+" meses"}`:""}. El gasto que se repite se pasa a año completo; el puntual cuenta una vez.`;
+      status("Extracto leído.");render();
+    }else status("Elige un CSV o pega el texto del extracto.",true);
+  }catch(e){status(e.code==="not_granted"?"No se dio permiso para usar Claude.":"No se pudo leer: "+(e.message||e),true)}
+};
+
+$("bAI").onclick=async()=>{
+  const sample=await getSample();
+  if(!sample)return status("Claude no está disponible en esta vista.",true);
+  const btn=$("bAI");btn.disabled=true;
+  try{
+    const keys=Object.entries(TYPES).map(([k,t])=>`${k}: ${t.l}. ${t.d}`).join("\n");
+    for(let s=0;s<rows.length;s+=120){
+      status(`Claude clasificando ${Math.min(s+120,rows.length)} de ${rows.length}…`);
+      const part=rows.slice(s,s+120);
+      const list=part.map((r,i)=>`${i}\t${r.n}\t${r.a.toFixed(2)} €`).join("\n");
+      const res=await askJSON(sample,`Eres un experto en fiscalidad española. Asigna a cada gasto de un extracto bancario el tipo de impuesto indirecto que soporta, usando SOLO estas claves:\n${keys}\n\nGastos (índice, concepto, importe anual):\n${list}\n\nEl extracto cubre ${$("meses").value} mes(es). Indica también si es un gasto puntual (un vuelo, una compra grande, una fianza, una matrícula) o habitual que se repite (alquiler, supermercado, gasolina, suscripciones, restaurantes).\nDevuelve SOLO un objeto JSON {"índice":{"t":"clave","p":true si es puntual o false si se repite}} con todas las filas.`);
+      for(const[i,v]of Object.entries(res||{})){const r=part[+i];if(!r||!v)continue;const k=typeof v==="string"?v:v.t;if(TYPES[k])r.t=k;if(typeof v.p==="boolean")r.p=v.p}
+    }
+    src=src.replace(/Clasificación por reglas;.*$/,"Clasificado por Claude; revisa las filas que no encajen.");
+    status("Clasificación actualizada.");render();
+  }catch(e){status(e.code==="not_granted"?"No se dio permiso para usar Claude.":e.code==="rate_limited"?"Demasiadas peticiones; prueba en un minuto.":"Error al clasificar: "+(e.message||e),true)}
+  btn.disabled=false;
+};
+$("bDemo").onclick=()=>{setDemo();status("");render()};
+for(const id of FIELDS)$(id).addEventListener("input",render);
+
+async function card(){
+  try{await document.fonts.load('700 120px "Space Grotesk"');await document.fonts.load('500 40px Inter')}catch(e){}
+  const W=1080,H=1920,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
+  const SG='"Space Grotesk",system-ui,sans-serif',IN='Inter,system-ui,sans-serif';
+  x.fillStyle="#1240e0";x.fillRect(0,0,W,H);
+  x.fillStyle="#fff";x.textBaseline="alphabetic";
+  x.font=`600 44px ${SG}`;x.fillText("Taxparency",90,150);
+  x.globalAlpha=.8;x.font=`500 42px ${IN}`;x.fillText("Mi Día de Liberación Fiscal",90,290);x.globalAlpha=1;
+  const dt=fmtDay(last.days);let fs=150;x.font=`700 ${fs}px ${SG}`;while(x.measureText(dt).width>W-180&&fs>80){fs-=6;x.font=`700 ${fs}px ${SG}`}
+  x.fillText(dt,90,290+fs);
+  let y=290+fs+90;
+  x.font=`500 42px ${IN}`;x.globalAlpha=.85;x.fillText("Hasta ese día trabajo para pagar impuestos.",90,y);x.globalAlpha=1;
+  const cols=24,cell=30,gap=6,gx=90;y+=50;
+  for(let i=0;i<365;i++){const r=Math.floor(i/cols),cc=i%cols;x.fillStyle=i<last.days-1?"#ffffff":i===last.days-1?"#ff4f1f":"rgba(255,255,255,.18)";x.fillRect(gx+cc*(cell+gap),y+r*(cell+gap),cell,cell)}
+  y+=Math.ceil(365/cols)*(cell+gap)+170;
+  x.fillStyle="#ff4f1f";x.font=`700 170px ${SG}`;const pct=(last.rate*100).toFixed(1).replace(".",",")+"%";x.fillText(pct,82,y);
+  x.fillStyle="#fff";x.font=`500 42px ${IN}`;x.fillText("de lo que genero se va en impuestos",90,y+70);x.fillText("y cotizaciones.",90,y+122);
+  y+=230;
+  x.font=`600 52px ${SG}`;x.fillText(`Trabajo gratis de ${clock(last.ini)} a ${clock(last.ini+last.tm)}`,90,y);
+  x.globalAlpha=.8;x.font=`500 38px ${IN}`;x.fillText("cada día de mi jornada.",90,y+58);x.globalAlpha=1;
+  x.fillStyle="rgba(255,255,255,.25)";x.fillRect(90,H-200,W-180,2);
+  x.fillStyle="#fff";x.font=`500 34px ${IN}`;x.fillText("¿Y tú? Calcula el tuyo",90,H-120);
+  x.font=`600 40px ${SG}`;x.textAlign="right";x.fillText("taxparency.ai",W-90,H-120);
+  return new Promise(r=>c.toBlob(r,"image/png"));
+}
+$("bShare").onclick=async()=>{
+  if(!last.ok)return status("Introduce un sueldo bruto para generar tu resumen.",true);
+  const btn=$("bShare");btn.disabled=true;
+  try{
+    const blob=await card(),url=URL.createObjectURL(blob);
+    $("prevImg").src=url;$("prev").style.display="block";
+    let dl=null;try{dl=window.claude?.use?await window.claude.use("downloads"):null}catch(e){}
+    if(dl){try{await dl.save({filename:"mi-dia-de-liberacion-fiscal.png",data:blob});status("Imagen guardada.")}catch(e){status(e.code==="declined"?"Descarga cancelada. Puedes guardar la imagen de abajo.":"No se pudo descargar; guarda la imagen de abajo.",e.code!=="declined")}}
+    else{const a=document.createElement("a");a.href=url;a.download="mi-dia-de-liberacion-fiscal.png";document.body.appendChild(a);a.click();a.remove();status("Imagen generada.")}
+  }catch(e){status("No se pudo generar la imagen.",true)}
+  btn.disabled=false;
+};
+$("tbl").addEventListener("change",e=>{const i=e.target.dataset.i,f=e.target.dataset.f;if(i!=null){rows[+i].t=e.target.value;render()}if(f!=null){rows[+f].p=e.target.value==="1";render()}});
+load();render();
+if(!window.claude){$("bAI").hidden=true;$("pasteBox").hidden=true;document.querySelector(".up").style.gridTemplateColumns="minmax(0,1fr)";
+  document.querySelector("#file").closest(".drop").querySelector("p").textContent="Se lee en tu navegador: tu extracto no sale de tu ordenador.";}
+}
+</script>
+</body>
+</html>
