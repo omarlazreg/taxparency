@@ -49,9 +49,10 @@ html{scroll-behavior:smooth;scroll-padding-top:72px}
 <nav class="nav"><div class="wrap">
   <a class="logo" href="#top"><i><b></b><b></b><b></b><b></b></i>Taxparency</a>
   <a class="l" href="#comunidades">Comunidades</a>
+  <a class="l" href="#empresas">Empresas</a>
   <a class="l" href="#metodologia">Metodología</a>
   <a class="l" href="#faq">Preguntas</a>
-  <a class="cta" href="#lista">Únete a la lista</a>
+  <a class="cta" href="#newsletter">Newsletter</a>
 </div></nav>
 
 <style>
@@ -131,7 +132,6 @@ html{scroll-behavior:smooth;scroll-padding-top:72px}
 .day8{display:flex;height:36px;margin-top:14px;font-size:13px;font-weight:600}
 .day8 span{display:flex;align-items:center;padding:0 8px;white-space:nowrap;overflow:hidden}
 .day8 .tx{background:var(--co2);color:#fff}.day8 .me{background:var(--zone);flex:1}
-.hrs{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin-top:4px}
 .loss{color:var(--acc)}
 .share{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:22px}
 .share button{min-height:54px;font-size:17px;padding:0 26px;background:var(--acc)}
@@ -146,8 +146,8 @@ html{scroll-behavior:smooth;scroll-padding-top:72px}
       <p class="k">Tu jornada de 8 horas, dividida</p>
       <span class="big" id="kJor">—</span>
       <div class="day8"><span class="tx" id="dTx"></span><span class="me" id="dMe"></span></div>
-      <div class="hrs"><span id="hIni"></span><span id="hFin"></span></div>
       <p id="kJorTxt"></p>
+      <p class="note">Supone una jornada de 8 horas, repartida en la misma proporción que tu carga fiscal.</p>
     </div>
     <div class="card">
       <p class="k">El impuesto silencioso sobre tu ahorro</p>
@@ -160,6 +160,26 @@ html{scroll-behavior:smooth;scroll-padding-top:72px}
     <small>Imagen vertical con tu fecha y tu porcentaje. Sin importes.</small>
   </div>
   <div id="prev"><img id="prevImg" alt="Resumen para compartir"><p class="note">Si la descarga no arranca, mantén pulsada la imagen para guardarla.</p></div>
+</div></section>
+
+<style>
+.cost{padding:8px 0 clamp(28px,5vw,48px)}
+.stackbar{display:flex;height:66px;margin:6px 0 12px;font-size:14px;font-weight:600}
+.stackbar span{display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap;padding:0 6px}
+.legend{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:760px){.legend{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.legend div{border-left:6px solid;padding-left:10px}
+.legend b{display:block;font-family:"Space Grotesk",sans-serif;font-size:22px}
+.legend small{color:var(--mut);font-size:13px}
+.cost .big2{font-family:"Space Grotesk",sans-serif;font-size:clamp(22px,2.6vw,28px);margin:0 0 4px;max-width:60ch;line-height:1.25}
+.cost .big2 strong{color:var(--acc)}
+</style>
+<section class="cost" id="coste"><div class="wrap">
+  <h2 id="costH">¿Cuánto le cuestas a tu empresa?</h2>
+  <p class="big2" id="costLead"></p>
+  <div class="stackbar" id="stack" role="img"></div>
+  <div class="legend" id="legend"></div>
+  <p class="note" id="costNote"></p>
 </div></section>
 
 <style>
@@ -192,7 +212,7 @@ html{scroll-behavior:smooth;scroll-padding-top:72px}
   <h2>Lo mismo, en otra comunidad</h2>
   <p id="cmpLead"></p>
   <div class="bars" id="bCmp"></div>
-  <p class="note">Cada barra muestra cuánto más pagarías que en la comunidad más barata, con tus mismos ingresos y situación familiar. Cambian el IRPF autonómico y, en Canarias, el IGIC en lugar del IVA. Navarra y el País Vasco tienen régimen foral y aún no están incluidos.</p>
+  <p class="note">Impuestos totales al año con tus mismos ingresos y situación familiar. Cambian el IRPF autonómico y, en Canarias, el IGIC en lugar del IVA. Navarra y el País Vasco tienen régimen foral y aún no están incluidos.</p>
 </div></section>
 
 <style>
@@ -203,7 +223,7 @@ th{font-size:13px;color:var(--mut);font-weight:600;background:var(--zone)}
 td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 td small{display:block;color:var(--mut);font-size:13px}
 tfoot td{font-weight:600;border-top:2px solid var(--ink)}
-.adj{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 20px;max-width:720px}
+.adj{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 20px;max-width:480px}
 @media(max-width:700px){.adj{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section class="tbl" id="cesta"><div class="wrap">
@@ -212,12 +232,71 @@ tfoot td{font-weight:600;border-top:2px solid var(--ink)}
   <div class="adj">
     <div><label for="ahorro">Parte del neto que ahorras (%)</label><input id="ahorro" type="number" min="0" max="80" step="1" inputmode="numeric"></div>
     <div><label for="infl">Inflación anual (%)</label><input id="infl" type="number" min="0" max="30" step="0.1" inputmode="decimal"></div>
-    <div><label for="hora">Empiezas a trabajar a las</label><input id="hora" type="time"></div>
   </div>
   <div class="scroll"><table class="stack" id="tbl">
     <thead><tr><th>Grupo de gasto (INE)</th><th class="n">Peso</th><th class="n">Gasto al año</th><th class="n">Impuesto en el precio</th><th class="n">Impuestos</th></tr></thead>
     <tbody></tbody><tfoot></tfoot>
   </table></div>
+</div></section>
+
+<style>
+.oth{background:var(--zone);padding:clamp(36px,6vw,64px) 0}
+.oform{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto;gap:10px;align-items:end;max-width:820px}
+@media(max-width:700px){.oform{grid-template-columns:minmax(0,1fr)}}
+.oform button{min-height:44px;padding:0 24px}
+.olist{list-style:none;margin:18px 0 0;padding:0;max-width:820px}
+.olist li{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.olist li span{flex:1}
+.olist li b{font-family:"Space Grotesk",sans-serif;font-variant-numeric:tabular-nums}
+.olist li button{background:transparent;color:var(--mut);border:1.5px solid var(--line);min-height:36px;min-width:36px;padding:0 10px}
+.olist li.tot{border-bottom:0;border-top:2px solid var(--ink);font-weight:600}
+#oHint{min-height:20px}
+</style>
+<section class="oth" id="otros"><div class="wrap">
+  <h2>Otros impuestos que has pagado este año</h2>
+  <p class="sub">Tu nómina no dice nada del IBI de tu casa, del impuesto de circulación ni de lo que pagaste al comprar un piso. Añádelos y se suman a todo el cálculo, junto a tus cotizaciones y lo que pagas al consumir.</p>
+  <form class="oform" id="oForm" novalidate>
+    <div><label for="oTipo">Impuesto</label><select id="oTipo"></select></div>
+    <div><label for="oImp">Importe pagado este año (€)</label><input id="oImp" type="number" min="0" step="1" inputmode="decimal" placeholder="0"></div>
+    <button type="submit">Añadir</button>
+  </form>
+  <p class="note" id="oHint"></p>
+  <ul class="olist" id="oList"></ul>
+</div></section>
+
+<style>
+.b2b{background:#0b0d14;color:#e8ebf5;padding:clamp(40px,6vw,80px) 0}
+.b2b .kick{color:#9fb3ff;font-size:15px;font-weight:600;margin:0 0 8px}
+.b2b h2{color:#fff;max-width:20ch}
+.b2b .intro{font-size:18px;max-width:62ch;margin:0 0 28px;color:#c9cfe4}
+.offer{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;list-style:none;padding:0;margin:0 0 28px}
+@media(max-width:860px){.offer{grid-template-columns:minmax(0,1fr)}}
+.offer li{border-top:4px solid var(--acc);background:#151a2e;padding:18px}
+.offer b{display:block;font-family:"Space Grotesk",sans-serif;font-size:19px;color:#fff;margin-bottom:6px}
+.offer span{font-size:15px;color:#c9cfe4}
+.bf{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1.2fr) minmax(0,.8fr) auto;gap:10px;align-items:end;max-width:1000px}
+@media(max-width:860px){.bf{grid-template-columns:minmax(0,1fr)}}
+.bf label{color:#9aa3bf}
+.bf input,.bf select{background:#fff;color:#0b0d14;border:0;min-height:50px}
+.bf button{min-height:50px;background:var(--acc);padding:0 22px}
+#bMsg{margin:12px 0 0;font-weight:600;min-height:22px}
+</style>
+<section class="b2b" id="empresas"><div class="wrap">
+  <p class="kick">Para empresas y equipos de personas · Próximamente</p>
+  <h2>Que tu plantilla vea lo que cuesta de verdad su sueldo</h2>
+  <p class="intro">Casi todos los empleados conocen solo su neto. La empresa paga bastante más por cada uno, en cotizaciones que no aparecen en la nómina. Estamos preparando Taxparency para empresas: el mismo desglose, claro y con tu marca, para cada persona de tu equipo.</p>
+  <ul class="offer">
+    <li><b>Informe anual por empleado</b><span>Coste total, cotizaciones, impuestos y salario neto de cada persona, listo para enviar con la nómina o en la revisión salarial.</span></li>
+    <li><b>Calculadora en tu portal del empleado</b><span>La herramienta insertada en tu intranet, con tu imagen, para que cada persona consulte su caso.</span></li>
+    <li><b>Integración con tu software de nóminas</b><span>El desglose generado automáticamente a partir de los datos de nómina que ya tienes.</span></li>
+  </ul>
+  <form class="bf" id="bForm" novalidate>
+    <div><label for="bEmail">Email de trabajo</label><input id="bEmail" type="email" autocomplete="email" placeholder="nombre@empresa.com"></div>
+    <div><label for="bEmp">Empresa</label><input id="bEmp" type="text" autocomplete="organization"></div>
+    <div><label for="bTam">Empleados</label><select id="bTam"><option>1-49</option><option>50-249</option><option>250-999</option><option>1.000 o más</option></select></div>
+    <button type="submit">Quiero saber más</button>
+  </form>
+  <p id="bMsg" role="status"></p>
 </div></section>
 
 <style>
@@ -237,20 +316,20 @@ tfoot td{font-weight:600;border-top:2px solid var(--ink)}
 .wf .ck a{color:var(--co)}
 #wMsg{margin:12px 0 0;font-size:15px;font-weight:600}
 </style>
-<section class="wl" id="lista"><div class="wrap">
+<section class="wl" id="newsletter"><div class="wrap">
   <div>
-    <h2>Esto es solo el principio</h2>
-    <p style="font-size:18px;margin:12px 0 0">Apúntate y te avisamos de lo nuevo:</p>
+    <h2>Suscríbete a la newsletter</h2>
+    <p style="font-size:18px;margin:12px 0 0">Para entender lo que pasa con tus impuestos y con la economía española, sin ruido:</p>
     <ul>
-      <li>El informe anual de cuánto pagan de verdad los españoles</li>
-      <li>Cuando cambien los impuestos que te afectan</li>
-      <li>Nuevas calculadoras: Navarra, País Vasco y más casos de autónomos</li>
+      <li>Análisis y datos sobre la situación fiscal y económica de España</li>
+      <li>Qué cambia cada año en tus impuestos y cómo te afecta</li>
+      <li>Servicios que pueden interesarte: asesoría fiscal, apoyo para autónomos, cambio de residencia fiscal</li>
     </ul>
   </div>
   <form class="wf" id="wForm" novalidate>
     <label for="wEmail">Tu email</label>
-    <div class="r"><input id="wEmail" type="email" autocomplete="email" placeholder="tu@email.com" required><button type="submit">Apuntarme</button></div>
-    <label class="ck"><input id="wOk" type="checkbox"><span>Acepto recibir emails de Taxparency y la <a href="#privacidad">política de privacidad</a>. Me puedo dar de baja cuando quiera.</span></label>
+    <div class="r"><input id="wEmail" type="email" autocomplete="email" placeholder="tu@email.com" required><button type="submit">Suscribirme</button></div>
+    <label class="ck"><input id="wOk" type="checkbox"><span>Acepto recibir la newsletter de Taxparency y comunicaciones sobre servicios relacionados, propios o de colaboradores, según la <a href="#privacidad">política de privacidad</a>. Me puedo dar de baja cuando quiera.</span></label>
     <p id="wMsg" role="status"></p>
   </form>
 </div></section>
@@ -298,16 +377,18 @@ tfoot td{font-weight:600;border-top:2px solid var(--ink)}
       <h4>Esfuerzo fiscal bruto, no saldo neto</h4>
       <p>La herramienta mide solo lo que sale de tu bolsillo hacia las Administraciones por tu trabajo y tu consumo. No calcula tu saldo fiscal neto: no resta el valor de la sanidad, la educación, las infraestructuras ni las prestaciones que recibes o recibirás.</p>
       <h4>Qué no está incluido</h4>
-      <p>No incluye impuestos que no puedes ver desde tu nómina: el IBI, el impuesto de circulación, la plusvalía, los impuestos del ahorro o el de sucesiones. Tampoco los impuestos de las empresas que acaban en los precios (Sociedades, tasas, impuestos medioambientales). En ese sentido, la cifra se queda corta.</p>
+      <p>Los impuestos que no se ven desde tu nómina (IBI, circulación, plusvalía, compra de vivienda, sucesiones, rentas del ahorro) solo se suman si los añades tú. Tampoco incluimos los impuestos de las empresas que acaban en los precios (Sociedades, tasas, impuestos medioambientales). En ese sentido, la cifra se queda corta.</p>
       <p>El reparto de "A dónde va" usa el gasto total de las Administraciones (IGAE, COFOG 2024). Parte de ese gasto se financia con deuda, así que es una proporción ilustrativa, no una factura.</p>
     </article>
     <article class="blk">
       <h3><span>4 · Técnica y privacidad</span>Qué calcula exactamente el motor</h3>
       <h4>Tus datos no salen de tu navegador</h4>
-      <p>Todo el cálculo ocurre en tu dispositivo. La página no envía tu sueldo a ningún servidor ni usa cookies. El código es visible: abre "ver código fuente" en tu navegador. Solo se envía tu email si te apuntas a la lista.</p>
+      <p>Todo el cálculo ocurre en tu dispositivo. La página no envía tu sueldo a ningún servidor ni usa cookies. El código es visible: abre "ver código fuente" en tu navegador. Solo se envía tu email si te suscribes a la newsletter.</p>
       <h4>Simplificaciones del IRPF</h4>
       <p>Aplicamos la escala estatal y la de tu comunidad, el mínimo personal y por hijos de cada comunidad, la reducción por rendimientos del trabajo y la deducción para sueldos bajos de 2026.</p>
       <p>Para mantener el cálculo ágil dejamos fuera: tributación conjunta, deducciones autonómicas, retribución flexible, planes de pensiones, rentas del ahorro y del capital, compensación de pérdidas, mínimos por edad, ascendientes o discapacidad, y casos con varios pagadores. Es la cuota anual del impuesto, no tu retención mensual.</p>
+      <h4>Jornada y otros impuestos</h4>
+      <p>El reparto de la jornada supone 8 horas al día y aplica a cada hora tu porcentaje de carga fiscal. Los impuestos que añades a mano (IBI, circulación, compra de vivienda…) se suman tal cual, en el año en que los pagaste.</p>
     </article>
   </div>
 
@@ -349,7 +430,7 @@ tfoot td{font-weight:600;border-top:2px solid var(--ink)}
   <details><summary>¿Por qué cuentan las cotizaciones de la empresa?</summary><p>Porque salen de lo que cuesta tu trabajo, y así se mide en el estándar de la OCDE. Aun así, las mostramos separadas para que veas cuánto es cada parte.</p></details>
   <details><summary>¿Cotizar no es ahorrar para mi pensión?</summary><p>No como un ahorro propio: el sistema es de reparto y lo que cotizas hoy paga las pensiones actuales. Generas una expectativa de derecho que la ley puede modificar, no un saldo a tu nombre.</p></details>
   <details><summary>¿Y lo que recibo a cambio?</summary><p>Esta herramienta mide lo que pagas, no lo que recibes. No resta la sanidad, la educación ni las prestaciones, y lo decimos claramente para no comparar cosas distintas.</p></details>
-  <details><summary>¿Guardáis mis datos?</summary><p>No. El cálculo se hace en tu navegador. Solo guardamos tu email si te apuntas a la lista.</p></details>
+  <details><summary>¿Guardáis mis datos?</summary><p>No. El cálculo se hace en tu navegador, también los impuestos que añades a mano. Solo guardamos tu email si te suscribes a la newsletter.</p></details>
   <details><summary>¿Es asesoramiento fiscal?</summary><p>No. Es una herramienta educativa. Para tu declaración, consulta con un profesional.</p></details>
 </div></section>
 
@@ -367,13 +448,14 @@ tfoot td{font-weight:600;border-top:2px solid var(--ink)}
     <h3>Privacidad y aviso legal</h3>
     <p>Responsable: ________ · Contacto: ________</p>
     <p>Los datos que introduces en la calculadora se procesan solo en tu navegador y no se envían ni se guardan en ningún servidor.</p>
-    <p>Si te apuntas a la lista, guardamos tu email con la única finalidad de enviarte novedades de Taxparency, con tu consentimiento como base legal. Puedes darte de baja o pedir que lo borremos en cualquier momento escribiendo al contacto indicado. También puedes reclamar ante la Agencia Española de Protección de Datos.</p>
+    <p>Si te suscribes a la newsletter, guardamos tu email para enviarte la newsletter y comunicaciones sobre servicios relacionados, propios o de colaboradores, con tu consentimiento como base legal. No cedemos tu email a terceros. Si una empresa nos escribe desde el formulario para empresas, usamos sus datos solo para responderle. Puedes darte de baja o pedir que borremos tus datos en cualquier momento escribiendo al contacto indicado. También puedes reclamar ante la Agencia Española de Protección de Datos.</p>
   </div>
 </div></footer>
 
 <script>
 {
-const WAITLIST_URL=""; // Pega aquí la URL de tu formulario de Formspree, p. ej. https://formspree.io/f/abcdwxyz
+const WAITLIST_URL=""; // Newsletter: pega aquí la URL de tu formulario de Formspree, p. ej. https://formspree.io/f/abcdwxyz
+const B2B_URL="";      // Empresas: puede ser otro formulario de Formspree o el mismo
 
 /* ---------- Parámetros 2026 ---------- */
 const INF=1/0;
@@ -420,10 +502,24 @@ const BASKET=[
 const BW=BASKET.reduce((a,b)=>a+b[1],0);
 const COFOG=[["Pensiones",206130],["Resto de protección social (desempleo, familia, dependencia…)",297532-206130],["Sanidad",102942],["Asuntos económicos (transporte, energía, ayudas)",80908],["Educación",65862],["Administración general",92551-39644],["Intereses y operaciones de deuda",39644],["Orden público y justicia",28628],["Cultura, deporte y religión",19193],["Medio ambiente",15539],["Defensa",14233],["Vivienda y servicios comunitarios",7613]];
 const COFOG_T=725001;
+const OTHER=[
+  ["ibi","IBI (impuesto sobre bienes inmuebles)","El recibo anual del ayuntamiento por tu vivienda u otros inmuebles."],
+  ["ivtm","Impuesto de circulación (IVTM)","El recibo anual del ayuntamiento por tu coche o moto."],
+  ["tasas","Tasa de basuras y otras tasas municipales","Recogida de residuos, vado, alcantarillado y similares."],
+  ["plusv","Plusvalía municipal","Al vender, heredar o recibir en donación un inmueble."],
+  ["itp","Transmisiones patrimoniales (ITP) al comprar vivienda usada","Entre el 6% y el 11% del precio, según la comunidad."],
+  ["ivav","IVA y actos jurídicos documentados al comprar vivienda nueva","IVA del 10% del precio más el impuesto de actos jurídicos documentados."],
+  ["suc","Sucesiones y donaciones","Al recibir una herencia o una donación."],
+  ["pat","Patrimonio o impuesto de grandes fortunas","Solo para patrimonios elevados."],
+  ["ahorro","IRPF por otras rentas (intereses, dividendos, fondos, alquileres)","Las retenciones y la cuota por rentas que no son tu sueldo."],
+  ["estat","Tasas estatales (DNI, pasaporte, carné de conducir, tasas judiciales…)",""],
+  ["otro","Otro impuesto o tasa",""]
+];
+const OTHER_L=Object.fromEntries(OTHER.map(o=>[o[0],o[1]]));
 
 /* ---------- Utilidades ---------- */
 const $=id=>document.getElementById(id);
-const eur=v=>Math.round(v).toLocaleString("es-ES",{useGrouping:true})+" €";
+const eur=v=>Math.round(v).toLocaleString("es-ES",{useGrouping:true})+"\u00a0€";
 const pc=v=>(v*100).toFixed(1).replace(".",",")+"%";
 const hm=m=>{m=Math.round(m);return`${Math.floor(m/60)} h ${String(m%60).padStart(2,"0")} min`};
 const clock=m=>{m=Math.round(m)%1440;return`${Math.floor(m/60)}:${String(m%60).padStart(2,"0")}`};
@@ -471,19 +567,21 @@ function autonomo(ing,gas,cc,k,sav){
 }
 
 /* ---------- Estado ---------- */
-let mode="as",last={};
+let mode="as",last={},others=[];
 for(const[k,c]of Object.entries(CCAA).sort((a,b)=>a[1].l.localeCompare(b[1].l,"es")))$("ccaa").insertAdjacentHTML("beforeend",`<option value="${k}">${c.l}</option>`);
 $("ccaa").insertAdjacentHTML("beforeend",`<option disabled>Navarra (régimen foral, próximamente)</option><option disabled>País Vasco (régimen foral, próximamente)</option>`);
 $("mBasket").innerHTML=BASKET.map(([n,w,r,rc,d])=>`<li><b>${n}</b> (${String(w).replace(".",",")}% del gasto): ${pc(r)} del precio en la península y Baleares, ${pc(rc)} en Canarias. ${d}.</li>`).join("")+`<li>Pesos: grupos de la EPF 2025 del INE. El grupo de vivienda se divide con la EPF 2024 (alquiler real 2,9%, alquiler imputado 18,6%, que se excluye). Los porcentajes de impuesto en el precio son estimaciones propias a partir de los tipos legales. En Canarias se aplica el IGIC (tipo general del 7%) en lugar del IVA, de forma aproximada.</li>`;
-const FIELDS=["bruto","ing","gas","ccaa","hijos","ahorro","infl","hora"];
+const FIELDS=["bruto","ing","gas","ccaa","hijos","ahorro","infl"];
+$("oTipo").innerHTML=OTHER.map(([k,l])=>`<option value="${k}">${l}</option>`).join("");
 function load(){
   let s=null;try{s=JSON.parse(localStorage.getItem("tx4")||"null")}catch(e){}
-  const d={bruto:26000,ing:40000,gas:8000,ccaa:"val",hijos:"0",ahorro:10,infl:4.1,hora:"09:00"};
+  const d={bruto:26000,ing:40000,gas:8000,ccaa:"val",hijos:"0",ahorro:10,infl:4.1};
+  others=Array.isArray(s?.others)?s.others.filter(o=>OTHER_L[o.k]&&isFinite(o.v)&&o.v>0):[];
   for(const f of FIELDS)$(f).value=s?.[f]??d[f];
   if(!CCAA[$("ccaa").value])$("ccaa").value="val";
   setMode(s?.mode==="au"?"au":"as",true);
 }
-function save(){try{const o={mode};for(const f of FIELDS)o[f]=$(f).value;localStorage.setItem("tx4",JSON.stringify(o))}catch(e){}}
+function save(){try{const o={mode,others};for(const f of FIELDS)o[f]=$(f).value;localStorage.setItem("tx4",JSON.stringify(o))}catch(e){}}
 function setMode(m,quiet){
   mode=m;$("tAs").setAttribute("aria-selected",m==="as");$("tAu").setAttribute("aria-selected",m==="au");
   $("fBruto").hidden=m!=="as";$("fIng").hidden=m!=="au";$("fGas").hidden=m!=="au";
@@ -491,7 +589,10 @@ function setMode(m,quiet){
 }
 function calc(cc){
   const k=+$("hijos").value||0,sav=Math.min(.8,Math.max(0,(+$("ahorro").value||0)/100));
-  return mode==="as"?asalariado(+$("bruto").value||0,cc,k,sav):autonomo(+$("ing").value||0,+$("gas").value||0,cc,k,sav);
+  const r=mode==="as"?asalariado(+$("bruto").value||0,cc,k,sav):autonomo(+$("ing").value||0,+$("gas").value||0,cc,k,sav);
+  const ot=others.reduce((a,o)=>a+o.v,0);
+  if(ot>0){r.tot+=ot;r.parts.splice(r.parts.length-1,0,["Otros impuestos que has añadido",ot,others.map(o=>OTHER_L[o.k].split(" (")[0]).filter((x,i,a)=>a.indexOf(x)===i).join(", ")])}
+  r.ot=ot;return r;
 }
 
 /* ---------- Pintar ---------- */
@@ -504,22 +605,35 @@ function render(){
   $("fTot").textContent=eur(r.tot);$("fRate").textContent=pc(rate);$("fRateL").textContent=r.genL;$("fInd").textContent=eur(r.ind.tax);
   const ML=["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct","Nov","Dic"],DM=[31,28,31,30,31,30,31,31,30,31,30,31];
   let n=0;$("cal").innerHTML=DM.map((m,i)=>{let h=`<div class="mo"><h3>${ML[i]}</h3><div class="days">`;for(let d=0;d<m;d++){n++;h+=`<i class="${n<days?"t":n===days?"d":""}"></i>`}return h+"</div></div>"}).join("");
-  const tm=rate*480,[h0,m0]=($("hora").value||"09:00").split(":").map(Number),ini=h0*60+(m0||0),pt=Math.min(100,rate*100);
+  const tm=Math.min(480,rate*480),pt=Math.min(100,rate*100);
   $("kJor").textContent=r.gen>0?hm(tm)+" para impuestos":"—";
   $("dTx").style.width=pt+"%";$("dTx").textContent=pt>=18?hm(tm):"";$("dMe").textContent=r.gen>0?hm(480-tm)+" para ti":"";
-  $("hIni").textContent=clock(ini);$("hFin").textContent=clock(ini+480);
-  $("kJorTxt").textContent=r.gen>0?`Cada día trabajas gratis desde las ${clock(ini)} hasta las ${clock(ini+tm)}. Solo ${hm(480-tm)} de tu jornada son para ti.`:"";
+  $("kJorTxt").textContent=r.gen>0?`De cada jornada, ${hm(tm)} se dedican a pagar impuestos${mode==="as"?" y cotizaciones":" y cuotas"}. Solo ${hm(480-tm)} son para ti.`:"";
   const sav=Math.max(0,r.net)*Math.min(.8,Math.max(0,(+$("ahorro").value||0)/100)),inf=(+$("infl").value||0)/100,loss=sav*inf;
   if(r.gen<=0){$("kAho").textContent="—";$("kAhoTxt").textContent=""}
   else{$("kAho").innerHTML=`<span class="loss">−${eur(loss)}</span> al año`;$("kAhoTxt").textContent=`Si ahorras ${eur(sav)} al año y se quedan en la cuenta, con una inflación del ${String(+(inf*100).toFixed(1)).replace(".",",")}% pierden ${eur(loss)} de poder adquisitivo: un coste que nadie vota y que no aparece en ninguna nómina.`}
-  last={days,rate,tm,ini,ok};
+  last={days,rate,tm,ok};
   bars($("bTax"),r.parts,i=>i===r.parts.length-1?" a":"");
+  /* coste */
+  const segs=mode==="as"?[["Tu sueldo neto",r.net,"#cfdcff","#0b0d14"],["IRPF",r.irpf,"#1240e0","#fff"],["Tu cotización",r.parts[1][1],"#5b7cff","#fff"],["Cotización de la empresa",r.parts[2][1],"#0a1a8f","#fff"]]:[["Lo que te queda",r.net,"#cfdcff","#0b0d14"],["IRPF",r.irpf,"#1240e0","#fff"],["Cuota de autónomos",r.cuota,"#0a1a8f","#fff"]];
+  const sT=segs.reduce((a,s)=>a+Math.max(0,s[1]),0)||1;
+  $("costH").textContent=mode==="as"?"¿Cuánto le cuestas a tu empresa?":"¿A dónde va lo que genera tu actividad?";
+  $("stack").innerHTML=segs.map(([l,v,bg,fg])=>{const w=Math.max(0,v)/sT*100;return`<span style="width:${w}%;background:${bg};color:${fg}">${w>=9?Math.round(w)+"%":""}</span>`}).join("");
+  $("stack").setAttribute("aria-label",segs.map(([l,v])=>`${l}: ${eur(v)}`).join(", "));
+  $("legend").innerHTML=segs.map(([l,v,bg])=>`<div style="border-color:${bg}"><b>${eur(v)}</b><small>${l}</small></div>`).join("");
+  if(r.gen<=0){$("costLead").textContent="";$("costNote").textContent=""}
+  else if(mode==="as"){$("costLead").innerHTML=`Tu empresa paga <strong>${eur(r.gen)}</strong> al año por tu trabajo. A tu cuenta llegan ${eur(r.net)}: el ${Math.round(r.net/r.gen*100)}%.`;$("costNote").textContent=`Y de ese neto, al gastarlo, aún pagas unos ${eur(r.ind.tax)} en IVA e impuestos especiales.`}
+  else{$("costLead").innerHTML=`Tu actividad genera <strong>${eur(r.gen)}</strong> al año después de gastos. Te quedan ${eur(r.net)}: el ${Math.round(r.net/r.gen*100)}%.`;$("costNote").textContent=`Y de lo que te queda, al gastarlo, aún pagas unos ${eur(r.ind.tax)} en IVA e impuestos especiales.`}
+  /* otros impuestos */
+  const ol=$("oList");
+  ol.innerHTML=others.map((o,i)=>`<li><span>${OTHER_L[o.k]}</span><b>${eur(o.v)}</b><button type="button" data-del="${i}" aria-label="Quitar ${OTHER_L[o.k]}">✕</button></li>`).join("")+(others.length?`<li class="tot"><span>Total añadido</span><b>${eur(r.ot)}</b><span style="flex:0 0 36px"></span></li>`:"");
   $("taxNote").textContent=mode==="as"?"Las cotizaciones son jurídicamente distintas de los impuestos; las sumamos por su efecto económico, como la OCDE. Ver metodología.":"Como autónomo pagas tu cuota completa: no hay una parte de empresa. Ver metodología.";
   if(mode==="au"&&r.gen>0){$("ivaBox").hidden=false;$("ivaBox").textContent=`Además, cobras a tus clientes unos ${eur(r.iva)} de ${CCAA[cc].igic?"IGIC":"IVA"} y se los entregas a Hacienda. No es un coste tuyo, pero haces de recaudador y respondes de él.`}else $("ivaBox").hidden=true;
   bars($("bGo"),COFOG.map(([l,v])=>[l,r.tot*v/COFOG_T]));
   const all=Object.keys(CCAA).map(k=>[CCAA[k].l,calc(k).tot,"",k===cc]).sort((a,b)=>a[1]-b[1]);
   const best=all[0],me=all.find(x=>x[3]),diff=me[1]-best[1],mxd=Math.max(1,all[all.length-1][1]-best[1]);
-  $("bCmp").innerHTML=all.map(([l,v,,m],i)=>{const d=v-best[1];return`<div class="bar${m?" me":""}"><div class="top"><span>${l}</span><b>${i?"+"+eur(d):"La que menos"}</b></div><div class="tr"><i style="width:${Math.max(1,d/mxd*100)}%"></i></div><small>${eur(v)} en impuestos al año</small></div>`}).join("");
+  const top=Math.max(1,all[all.length-1][1]);
+  $("bCmp").innerHTML=all.map(([l,v,,m],i)=>{const d=v-best[1];return`<div class="bar${m?" me":""}"><div class="top"><span>${l}</span><b>${eur(v)}</b></div><div class="tr"><i style="width:${v/top*100}%"></i></div><small>${i?eur(d)+" más que en "+best[0]:"La comunidad donde menos pagarías"}</small></div>`}).join("");
   $("cmpLead").innerHTML=r.gen<=0?"":diff<1?`Con tus ingresos, <strong>${me[0]}</strong> es donde menos impuestos pagarías.`:`Con tus mismos ingresos, en <strong>${best[0]}</strong> pagarías <strong>${eur(diff)} menos</strong> al año que en ${me[0]}.`;
   const can=CCAA[cc].igic;
   $("cestaSub").textContent=`Suponemos que gastas el ${100-(+$("ahorro").value||0)}% de tu neto (${eur(r.ind.cons)} al año) con la cesta media del INE.${can?" En Canarias se aplica el IGIC en lugar del IVA.":""} Cada fila muestra qué parte del precio es impuesto.`;
@@ -546,8 +660,8 @@ async function card(){
   x.fillStyle="#ff4f1f";x.font=`700 170px ${SG}`;x.fillText(pc(last.rate),82,y);
   x.fillStyle="#fff";x.font=`500 42px ${IN}`;x.fillText("de lo que genero se va en impuestos",90,y+70);x.fillText(mode==="au"?"y cuotas.":"y cotizaciones.",90,y+122);
   y+=230;
-  x.font=`600 52px ${SG}`;x.fillText(`Trabajo gratis de ${clock(last.ini)} a ${clock(last.ini+last.tm)}`,90,y);
-  x.globalAlpha=.8;x.font=`500 38px ${IN}`;x.fillText("cada día de mi jornada.",90,y+58);x.globalAlpha=1;
+  x.font=`600 52px ${SG}`;x.fillText(`${hm(last.tm)} de cada jornada`,90,y);
+  x.globalAlpha=.8;x.font=`500 38px ${IN}`;x.fillText("trabajo para pagar impuestos.",90,y+58);x.globalAlpha=1;
   x.fillStyle="rgba(255,255,255,.25)";x.fillRect(90,H-200,W-180,2);
   x.fillStyle="#fff";x.font=`500 34px ${IN}`;x.fillText("¿Y tú? Calcula el tuyo",90,H-120);
   x.font=`600 40px ${SG}`;x.textAlign="right";x.fillText("taxparency.ai",W-90,H-120);
@@ -572,16 +686,29 @@ $("wForm").addEventListener("submit",async e=>{
   const em=$("wEmail").value.trim(),msg=$("wMsg");
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){msg.textContent="Revisa el email.";return}
   if(!$("wOk").checked){msg.textContent="Marca la casilla para poder avisarte.";return}
-  if(!WAITLIST_URL){msg.textContent="La lista aún no está activa. Vuelve pronto.";return}
+  if(!WAITLIST_URL){msg.textContent="La newsletter aún no está activa. Vuelve pronto.";return}
   msg.textContent="Enviando…";
   try{
     const fd=new FormData();fd.append("email",em);fd.append("consentimiento","sí");fd.append("perfil",mode==="au"?"autónomo":"asalariado");
     const r=await fetch(WAITLIST_URL,{method:"POST",body:fd,headers:{Accept:"application/json"}});
     if(!r.ok)throw 0;
-    msg.textContent="¡Apuntado! Te avisaremos.";$("wForm").reset();
+    msg.textContent="¡Suscrito! Te llegará el próximo envío.";$("wForm").reset();
   }catch(err){msg.textContent="No se ha podido enviar. Inténtalo de nuevo en un momento."}
 });
 
+$("oTipo").onchange=()=>{const o=OTHER.find(x=>x[0]===$("oTipo").value);$("oHint").textContent=o?.[2]||""};
+$("oForm").addEventListener("submit",e=>{e.preventDefault();const v=parseFloat(String($("oImp").value).replace(",","."));if(!isFinite(v)||v<=0){$("oHint").textContent="Escribe el importe que pagaste.";return}others.push({k:$("oTipo").value,v:Math.round(v*100)/100});$("oImp").value="";$("oHint").textContent="Añadido. Ya está sumado a tu Día de Liberación Fiscal.";render()});
+$("oList").addEventListener("click",e=>{const i=e.target.closest("[data-del]")?.dataset.del;if(i!=null){others.splice(+i,1);render()}});
+$("bForm").addEventListener("submit",async e=>{
+  e.preventDefault();const em=$("bEmail").value.trim(),msg=$("bMsg");
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){msg.textContent="Revisa el email.";return}
+  const url=B2B_URL||WAITLIST_URL;if(!url){msg.textContent="El formulario aún no está activo. Vuelve pronto.";return}
+  msg.textContent="Enviando…";
+  try{const fd=new FormData();fd.append("email",em);fd.append("empresa",$("bEmp").value.trim());fd.append("empleados",$("bTam").value);fd.append("tipo","empresa");
+    const r=await fetch(url,{method:"POST",body:fd,headers:{Accept:"application/json"}});if(!r.ok)throw 0;
+    msg.textContent="¡Gracias! Te escribiremos pronto.";$("bForm").reset()}catch(err){msg.textContent="No se ha podido enviar. Inténtalo de nuevo en un momento."}
+});
+$("oTipo").onchange();
 $("tAs").onclick=()=>setMode("as");$("tAu").onclick=()=>setMode("au");
 for(const id of FIELDS)$(id).addEventListener("input",render);
 load();render();
